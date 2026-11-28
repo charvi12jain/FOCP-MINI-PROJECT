@@ -1,0 +1,110 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+
+void displayMenu(void);
+int generateSecretNumber(int maxRange);
+void playRound(int maxRange, int maxAttempts, int levelMultiplier);
+int calculateScore(int attemptsUsed, int maxAttempts, int levelMultiplier);
+
+int main(void) {
+    int choice;
+    int playAgain = 1;
+
+    srand((unsigned int)time(NULL));
+
+    printf("=== Welcome to NUMBER QUEST ===\n");
+
+    while (playAgain) {
+        displayMenu();
+        printf("Enter your choice (1-3): ");
+
+        if (scanf("%d", &choice) != 1) {
+            while (getchar() != '\n');
+            printf("Invalid input. Please enter a number.\n\n");
+            continue;
+        }
+
+        switch (choice) {
+            case 1:
+                playRound(20, 7, 10);
+                break;
+            case 2:
+                playRound(50, 7, 20);
+                break;
+            case 3:
+                playRound(100, 8, 30);
+                break;
+            default:
+                printf("Invalid selection. Defaulting to Easy mode.\n");
+                playRound(20, 7, 10);
+                break;
+        }
+
+        printf("\nPlay another round? (1 = Yes, 0 = No): ");
+        if (scanf("%d", &playAgain) != 1) {
+            playAgain = 0;
+        }
+        while (getchar() != '\n');
+    }
+
+    printf("Thanks for playing Number Quest!\n");
+    return 0;
+}
+
+void displayMenu(void) {
+    printf("\nSelect Difficulty Level:\n");
+    printf("1. Easy   (1 - 20,  7 attempts)\n");
+    printf("2. Medium (1 - 50,  7 attempts)\n");
+    printf("3. Hard   (1 - 100, 8 attempts)\n");
+}
+
+int generateSecretNumber(int maxRange) {
+    return (rand() % maxRange) + 1;
+}
+
+void playRound(int maxRange, int maxAttempts, int levelMultiplier) {
+    int secret = generateSecretNumber(maxRange);
+    int guess;
+    int attemptsUsed = 0;
+    int won = 0;
+
+    printf("\nI have picked a secret number between 1 and %d.\n", maxRange);
+    printf("You have %d attempts.\n", maxAttempts);
+
+    while (attemptsUsed < maxAttempts) {
+        printf("Attempt %d/%d - Enter your guess: ", attemptsUsed + 1, maxAttempts);
+
+        if (scanf("%d", &guess) != 1) {
+            while (getchar() != '\n');
+            printf("Please enter a valid integer.\n");
+            continue;
+        }
+
+        attemptsUsed++;
+
+        if (guess == secret) {
+            won = 1;
+            break;
+        } else if (guess > secret) {
+            printf("Hint: Too HIGH!\n");
+        } else {
+            printf("Hint: Too LOW!\n");
+        }
+    }
+
+    if (won) {
+        int score = calculateScore(attemptsUsed, maxAttempts, levelMultiplier);
+        printf("\nCongratulations! You guessed %d in %d attempt(s).\n", secret, attemptsUsed);
+        printf("Final Score: %d\n", score);
+    } else {
+        printf("\nOut of attempts! The secret number was %d.\n", secret);
+        printf("Final Score: 0\n");
+    }
+}
+
+int calculateScore(int attemptsUsed, int maxAttempts, int levelMultiplier) {
+    int remainingAttempts = maxAttempts - attemptsUsed + 1;
+    return remainingAttempts * levelMultiplier;
+}
